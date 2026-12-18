@@ -4,23 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cart Management System</title>
-    <link rel="stylesheet" href="css/style.css">
+    
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
         rel="stylesheet"
     >
+    <link rel="stylesheet" href="css/style.css">
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
 
 </head>
 <body>
 
-    
-    <div class="container">
-        
+    <nav>
+        <h2>CRMS</h2>
 
-        <h2 class="heading">Cart Management</h2>
-        
+        <div id="filterSection">
+            <label for="price" name="price">Price</label>
+            <select name="price" id="price">
+                <option name="filter" value=""></option>
+                <option value="$10 – $50">$10 – $50</option>
+            </select>
+
+            <label for="quantity" name="quantity">Quantity</label>
+            <select name="quantity" id="quantity">
+                <option  value=""></option>
+                <option value="1-5">1-5</option>
+            </select>
+            <label for="quantity" name="discount">Discount</label>
+            <select name="discount" id="discount">
+                <option  value=""></option>
+                <option value="">1-10%</option>
+            </select>
+
+            
+        </div>
+    </nav>
+
+
+    <div id="btnSection">
+
+        <button type="button" id="loadProduct" class="btn btn-success">Load Products</button>
+        <button type="button" id="addProduct"  class="btn btn-warning">Add Product</button>
+        <button type="button" class="btn btn-danger">Delete Product</button>
+        <button type="button" class="btn btn-primary">Edit Product</button>
+
+    </div>
+
+    <div id="cartSection">
+
+        <table id="cartTable" class="table table-striped table-bordered table-hover table-sm" cellpadding="10">
+            
+                <tr>
+                    <thead class="table-dark"></thead>
+                    <th>CartID</th>
+                    <th>ProductID</th>
+                    <th>Title</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                   
+                    <th>Total</th>
+                     <th>Discounted Total</th>
+                    <thead class="table-dark"></thead>                
+                
+                
+                </tr>
+
+                <tbody id="cartData">
+
+                </tbody>
+                
+            
+
+        </table>
 
     </div>
 
@@ -48,12 +104,12 @@
 
 
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
     <script
         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
     </script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="Js/api.js"></script>
+    <!-- <script src="Js/api.js"></script> -->
     <script src="Js/app.js"></script>
     
 </body>
