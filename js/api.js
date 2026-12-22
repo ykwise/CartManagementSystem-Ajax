@@ -1,1 +1,0 @@
-const URL = "https://dummyjson.com/carts";

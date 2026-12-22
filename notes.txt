@@ -1,0 +1,312 @@
+Merge cartID to display in one column for multiple rows of products : D
+Impelemnt pagination
+clear filters button : D
+Implement sort productID by default desc - sort for all columns : D
+Whenever you add, by default cart ID, product ID should be next ID from the table
+If same card ID is selected, add the product to that cart, but product id should not conflict witht existing one
+Search for Title or price
+download the data in excel format
+By Deafult load data on the page : Whenever loading the page by default load the data and show in cart section : D
+Add delete, edit buttons for each rows
+
+==========================================================
+function paginateProducts(productsList) {
+
+    let totalRecords = productsList.length;
+
+    let totalPages = Math.ceil(totalRecords / rowsPerPage);
+
+    // Handle empty data or a page that no longer exists
+    if (totalPages === 0) {
+        currentPage = 1;
+    } else if (currentPage > totalPages) {
+        currentPage = totalPages;
+    }
+
+    // Calculate starting and ending indexes
+    let startIndex = (currentPage - 1) * rowsPerPage;
+
+    let endIndex = startIndex + rowsPerPage;
+
+    // Extract only the records for the current page
+    let paginatedProducts = productsList.slice(startIndex, endIndex);
+
+    // Display the current page records
+    renderProducts(paginatedProducts);
+
+    // Update pagination information
+    $("#pageInfo").text(
+        `Showing ${totalRecords === 0 ? 0 : startIndex + 1} - ${Math.min(endIndex, totalRecords)} of ${totalRecords} records`
+    );
+
+    // Enable or disable navigation buttons
+    $("#prevPage").prop("disabled", currentPage === 1);
+
+    $("#nextPage").prop(
+        "disabled",
+        totalPages === 0 || currentPage === totalPages
+    );
+
+    // Display page numbers
+    $("#pageNumbers").empty();
+
+    for (let i = 1; i <= totalPages; i++) {
+
+        let pageBtn = $("<button>")
+            .text(i)
+            .addClass("btn btn-outline-primary");
+
+        if (i === currentPage) {
+            pageBtn.addClass("active");
+        }
+
+        pageBtn.attr("data-page", i);
+
+        $("#pageNumbers").append(pageBtn);
+    }
+
+
+
+}
+
+
+============================================
+$("#prevPage").click(function () {
+
+    if (currentPage > 1) {
+        currentPage--;
+
+        disProducts();
+    }
+
+});
+
+
+$("#nextPage").click(function () {
+
+    let currentProducts = isFilterApplied
+        ? filteredProducts
+        : products;
+
+    let totalPages = Math.ceil(currentProducts.length / rowsPerPage);
+
+    if (currentPage < totalPages) {
+        currentPage++;
+
+        disProducts();
+    }
+
+});
+
+============
+function sortProducts(column) {
+    if (!column) {
+        return;
+    }
+
+    if (sortColumn !== column) {
+        sortColumn = column;
+        sortDirection = "desc";
+        currentPage = 1;
+    } else {
+        sortDirection = sortDirection === "desc" ? "asc" : "desc";
+    }
+
+    disProducts();
+}
+
+
+=============================================================
+// Get next available Cart ID
+
+
+// Get next available Product ID for a particular cart
+function getNextProductId(cartId) {
+
+    let cartProducts = products.filter(function (product) {
+        return product.cartId === cartId;
+    });
+
+    if (cartProducts.length > 0) {
+        let maxProductId = Math.max(
+            ...cartProducts.map(product => product.productId)
+        );
+
+        return maxProductId + 1;
+    }
+
+    // If the cart is new, use the next ID after all existing products
+    if (products.length === 0) {
+        return 1;
+    }
+
+    let maxProductId = Math.max(
+        ...products.map(product => product.productId)
+    );
+
+    return maxProductId + 1;
+}
+
+// Set default IDs in Add Product form
+function setDefaultAddIds(cartId = null) {
+
+    let selectedCartId = cartId === null
+        ? getNextCartId()
+        : cartId;
+
+    $("#cartId").val(selectedCartId);
+
+    $("#productId").val(getNextProductId(selectedCartId));
+}
+
+
+===========================================================
+function sortCurrentProducts(productList) {
+    // Step 1: Create a copy
+    let sortedProducts = [...productList];
+
+    // Step 2: If CartID is selected, sort all cart records
+    if (sortColumn === "cartId") {
+        sortedProducts.sort(function (a, b) {
+            return sortDirection === "desc"
+                ? b.cartId - a.cartId
+                : a.cartId - b.cartId;
+        });
+
+        return sortedProducts;
+    }
+
+    // Step 3: Group products based on CartID
+    let cartGroups = new Map();
+
+    sortedProducts.forEach(function (product) {
+        if (!cartGroups.has(product.cartId)) {
+            cartGroups.set(product.cartId, []);
+        }
+
+        cartGroups.get(product.cartId).push(product);
+    });
+
+    // Step 4: Sort each cart's products independently
+    for (let productsInCart of cartGroups.values()) {
+
+        if (sortColumn === null) {
+            continue;
+        }
+
+        productsInCart.sort(function (a, b) {
+            let valueA = a[sortColumn];
+            let valueB = b[sortColumn];
+
+            let comparison;
+
+            if (typeof valueA === "string") {
+                comparison = valueA.localeCompare(valueB);
+            } else {
+                comparison = Number(valueA) - Number(valueB);
+            }
+
+            return sortDirection === "desc"
+                ? -comparison
+                : comparison;
+        });
+    }
+
+    // Step 5: Keep carts in ascending CartID order
+    let cartIds = [...cartGroups.keys()].sort((a, b) => a - b);
+
+    // Step 6: Combine all sorted cart products into one array
+    let finalProducts = [];
+
+    cartIds.forEach(function (cartId) {
+        finalProducts.push(...cartGroups.get(cartId));
+    });
+
+    return finalProducts;
+}
+
+==================================================
+
+
+function sortCurrentProducts(productList) {
+    let sortedProducts = [...productList];
+
+    // Step 1: Group products by CartID
+    let cartGroups = new Map();
+
+    sortedProducts.forEach(function (product) {
+        if (!cartGroups.has(product.cartId)) {
+            cartGroups.set(product.cartId, []);
+        }
+
+        cartGroups.get(product.cartId).push(product);
+    });
+
+    // Step 2: Sort products inside each cart
+    for (let productsInCart of cartGroups.values()) {
+
+        if (sortColumn === null) {
+            continue;
+        }
+
+        productsInCart.sort(function (a, b) {
+            let valueA = a[sortColumn];
+            let valueB = b[sortColumn];
+
+            let comparison;
+
+            if (typeof valueA === "string") {
+                comparison = valueA.localeCompare(valueB);
+            } else {
+                comparison = Number(valueA) - Number(valueB);
+            }
+
+            return sortDirection === "desc"
+                ? -comparison
+                : comparison;
+        });
+    }
+
+    // Step 3: Sort CartIDs using their independent direction
+    let cartIds = [...cartGroups.keys()].sort(function (a, b) {
+        return cartSortDirection === "desc"
+            ? b - a
+            : a - b;
+    });
+
+    // Step 4: Combine all cart groups
+    let finalProducts = [];
+
+    cartIds.forEach(function (cartId) {
+        finalProducts.push(...cartGroups.get(cartId));
+    });
+
+    return finalProducts;
+}
+
+=============================================================
+function sortProducts(column) {
+    if (!column) {
+        return;
+    }
+
+    // If CartID is clicked, change only cart sorting direction
+    if (column === "cartId") {
+        cartSortDirection =
+            cartSortDirection === "asc" ? "desc" : "asc";
+    }
+
+    // If any other column is clicked, sort products inside each cart
+    else {
+        if (sortColumn !== column) {
+            sortColumn = column;
+            sortDirection = "desc";
+        } else {
+            sortDirection =
+                sortDirection === "desc" ? "asc" : "desc";
+        }
+    }
+
+    currentPage = 1;
+    disProducts();
+}
